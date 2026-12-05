@@ -758,7 +758,7 @@ function Dashboard({ data, progress, onOpenPackage, onOpenMock, onOpenReading, o
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-display font-bold text-slate-900">Arena Strike: 3D shooter</p>
-          <p className="text-sm text-slate-500">First-person shooter to play online with friends. Four maps, six weapons, team deathmatch and bots.</p>
+          <p className="text-sm text-slate-500">First-person shooter to play online with friends. Five maps, six weapons, team deathmatch and bots.</p>
         </div>
         <span className="text-sm font-semibold text-blue-600 shrink-0">Play &rarr;</span>
       </button>
@@ -5708,7 +5708,58 @@ const FPS_MAPS = {};
     teamSpawns: { 1: [[-18, -18], [18, -18], [-14, -17], [14, -17], [0, -17]], 2: [[18, 18], [-18, 18], [14, 17], [-14, 17], [0, 17]], 3: [[-18, -4], [-17, 0], [-18, 4], [-17, -6], [-17, 6]] },
   };
 })();
-const FPS_MAP_LIST = ["dust", "warehouse", "rooftops", "crossfire"];
+
+// ---- Map 5: New Year Square (snowy night market around a giant fir) -------
+(function () {
+  const bx = [], decor = { firs: [], snowmen: [] };
+  const P = (b) => bx.push(b);
+  const hidden = (b) => { b.hide = true; P(b); };
+  const wall = (cx, cz, w, d, h) => { P(fpsB(cx, cz, w, d, h, "a")); P(fpsB(cx, cz, w + 0.3, d + 0.3, 0.35, "s", h)); };
+  wall(0, -28.5, 58, 1, 6); wall(0, 28.5, 58, 1, 6); wall(-28.5, 0, 1, 56, 6); wall(28.5, 0, 1, 56, 6);
+  // the big New Year tree in the middle
+  P(fpsB(0, 0, 4, 4, 1.0, "b")); hidden(fpsB(0, 0, 3.4, 3.4, 6.5, "b", 1.0));
+  // gift boxes around the tree (cover)
+  [[-6, -5, 2, 1.1, "g1"], [6, 5, 2, 1.1, "g1"], [6.5, -4.5, 1.5, 1.5, "g2"], [-6.5, 4.5, 1.5, 1.5, "g2"],
+   [-9.5, -12, 2.4, 2.4, "g3"], [9.5, 12, 2.4, 2.4, "g3"], [11, -9, 2, 1.1, "g2"], [-11, 9, 2, 1.1, "g3"],
+   [-22, 8, 2, 2, "g1"], [22, -8, 2, 2, "g1"]].forEach((c) => P(fpsB(c[0], c[1], c[2], c[2], c[3], c[4])));
+  // market stalls: counter, four posts, striped roof
+  const stall = (cx, cz, alongX) => {
+    const dim = (a, b) => (alongX ? [a, b] : [b, a]);
+    const c = dim(4.6, 0.9); P(fpsB(cx, cz, c[0], c[1], 1.1, "b"));
+    for (const i of [-1, 1]) for (const j of [-1, 1]) { const o = dim(i * 2.4, j * 1.1); P(fpsB(cx + o[0], cz + o[1], 0.22, 0.22, 2.7, "b")); }
+    const r = dim(5.6, 3); P(fpsB(cx, cz, r[0], r[1], 0.25, "r", 2.7)); P(fpsB(cx, cz, r[0] - 0.4, r[1] - 0.4, 0.15, "s", 2.95));
+  };
+  stall(-14, 0, false); stall(14, 0, false); stall(0, -15, true); stall(0, 15, true);
+  // two raised stages in opposite corners
+  for (const s of [1, -1]) {
+    const x = 19 * s, z = -19 * s;
+    P(fpsB(x, z, 9, 9, 1.0, "f")); P(fpsB(x - 5.25 * s, z, 1.5, 4, 0.5, "f")); P(fpsB(x, z + 5.25 * s, 4, 1.5, 0.5, "f"));
+    P(fpsB(x + 2 * s, z - 2 * s, 1.8, 1.8, 1.2, "g2", 1.0));
+  }
+  // two log cabins with two doorways each
+  for (const s of [1, -1]) {
+    const x = -19 * s, z = -19 * s;
+    P(fpsB(x - 3.75 * s, z, 0.5, 8, 3, "b")); P(fpsB(x, z - 3.75 * s, 7, 0.5, 3, "b"));
+    P(fpsB(x + 3.75 * s, z - 2.75 * s, 0.5, 2.5, 3, "b")); P(fpsB(x + 3.75 * s, z + 2.75 * s, 0.5, 2.5, 3, "b"));
+    P(fpsB(x - 2.75 * s, z + 3.75 * s, 2.5, 0.5, 3, "b")); P(fpsB(x + 2.25 * s, z + 3.75 * s, 2.5, 0.5, 3, "b"));
+    P(fpsB(x, z, 8.6, 8.6, 0.35, "s", 3));
+  }
+  // snow walls
+  [[-8, -21, 5, 1], [8, 21, 5, 1], [-21, -6, 1, 5], [21, 6, 1, 5], [9, -22, 1, 4], [-9, 22, 1, 4]].forEach((c) => P(fpsB(c[0], c[1], c[2], c[3], 1.15, "s")));
+  // small firs and snowmen (solid cores, drawn by fpsDecorate)
+  [[-25, 14], [25, -14], [-14, 25], [14, -25], [-25, -9], [25, 9]].forEach((c) => { decor.firs.push(c); hidden(fpsB(c[0], c[1], 1.3, 1.3, 3.4, "b")); });
+  [[-12, -6], [12, 6], [5, -21], [-5, 21], [-18, 11], [18, -11]].forEach((c) => { decor.snowmen.push(c); hidden(fpsB(c[0], c[1], 0.9, 0.9, 1.9, "s")); });
+  FPS_MAPS.newyear = {
+    id: "newyear", name: "New Year Square", desc: "Snowy night market with a giant glowing tree, gift boxes, snowmen, garlands, falling snow and fireworks.",
+    boxes: bx, ground: true, b: { x0: -28, x1: 28, z0: -28, z1: 28 }, decor: decor,
+    sky: ["#0a1030", "#34508a"], fog: ["#2b3d6b", 28, 100], light: [0.82, 0.38],
+    pal: { a: ["brick", "#8e4a45"], b: ["crate", "#8a5a30"], f: ["tile", "#a9b4c6"], s: ["snow", "#e4ecf7"], r: ["awning", "#c8323c"], g1: ["gift", "#c92f3d"], g2: ["gift", "#2f8f56"], g3: ["gift", "#3763c4"] },
+    floor: ["snow", "#cfdbee"],
+    spawns: [[-25, -25], [25, 25], [25, -25], [-25, 25], [0, -25], [0, 25], [-25, 0], [25, 0], [-13, -24], [13, 24], [-24, 20], [24, -20]],
+    teamSpawns: { 1: [[-12, -25], [-4, -25], [0, -25], [4, -25], [11, -26]], 2: [[12, 25], [4, 25], [0, 25], [-4, 25], [-11, 26]], 3: [[-25, -4], [-25, 0], [-25, 4], [-25, 8], [-24, -2]] },
+  };
+})();
+const FPS_MAP_LIST = ["dust", "warehouse", "rooftops", "crossfire", "newyear"];
 
 
 // ---------------------------------------------------------------------------
@@ -6280,6 +6331,14 @@ function fpsTex(kind, color) {
   } else if (kind === "metal") {
     for (let y = 0; y < S; y += 16) { g.fillStyle = sh(0.72); g.fillRect(0, y, S, 3); g.fillStyle = sh(1.15); g.fillRect(0, y + 3, S, 2); }
     g.fillStyle = sh(0.6); for (let x = 8; x < S; x += 32) for (let y = 8; y < S; y += 32) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
+  } else if (kind === "snow") {
+    for (let i = 0; i < 700; i++) { g.fillStyle = sh(0.94 + rnd() * 0.12); g.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 3, 2 + rnd() * 3); }
+  } else if (kind === "gift") {
+    g.fillStyle = sh(1.3); for (let x = 14; x < S; x += 28) for (let y = 14; y < S; y += 28) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+    g.fillStyle = "#f4c94a"; g.fillRect(55, 0, 18, S); g.fillRect(0, 55, S, 18);
+    g.strokeStyle = sh(0.6); g.lineWidth = 6; g.strokeRect(3, 3, S - 6, S - 6);
+  } else if (kind === "awning") {
+    for (let x = 0; x < S; x += 32) { g.fillStyle = "#f3f1ea"; g.fillRect(x, 0, 16, S); }
   } else if (kind === "tile") {
     g.strokeStyle = sh(0.7); g.lineWidth = 2;
     for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, S); g.moveTo(0, i * 32); g.lineTo(S, i * 32); g.stroke(); }
@@ -6295,6 +6354,135 @@ function fpsTex(kind, color) {
   FPS_TEX[key] = t;
   return t;
 }
+// ---- holiday decorations for maps that have `decor` (visual only) ----------
+function fpsDotTex() {
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 32;
+  const g = cv.getContext("2d"), gr = g.createRadialGradient(16, 16, 1, 16, 16, 15);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.5, "rgba(255,255,255,.85)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(cv);
+}
+// Builds the scenery and returns a function that animates it every frame.
+function fpsDecorate(scene, map) {
+  const dot = fpsDotTex(), rnd = fpsRand(2027);
+  const mesh = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); scene.add(m); return m; };
+  const points = (arr, color, size, extra) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(arr), 3));
+    const p = new THREE.Points(geo, new THREE.PointsMaterial({ color: color, size: size, map: dot, transparent: true, depthWrite: false, ...(extra || {}) }));
+    p.frustumCulled = false; scene.add(p); return p;
+  };
+  const green = fpsMat(0x1f6b43), snow = fpsMat(0xf1f6ff), dark = fpsMat(0x1d2026), wood = fpsMat(0x6b4426), orange = fpsMat(0xee8a2a), red = fpsMat(0xc8323c);
+  const bulbs = [[], [], [], []]; // four colours that twinkle out of step
+  let bn = 0;
+  const bulb = (x, y, z) => bulbs[bn++ % 4].push(x, y, z);
+  const fir = (x, z, base, tiers, lights) => {
+    tiers.forEach((t) => { // [bottom, radius, height]
+      mesh(new THREE.ConeGeometry(t[1], t[2], 14), green, x, base + t[0] + t[2] / 2, z);
+      mesh(new THREE.ConeGeometry(t[1] * 0.42, t[2] * 0.4, 14), snow, x, base + t[0] + t[2] * 0.82, z);
+      for (let i = 0; i < lights; i++) {
+        const a = (i / lights) * Math.PI * 2 + t[0], f = 0.08 + 0.45 * ((i % 3) / 3), r = t[1] * (1 - f) + 0.08;
+        bulb(x + Math.cos(a) * r, base + t[0] + t[2] * f, z + Math.sin(a) * r);
+      }
+    });
+  };
+  // giant tree with a glowing star
+  fir(0, 0, 1.0, [[0, 2.7, 3.2], [1.9, 2.2, 3.0], [3.8, 1.7, 2.7], [5.6, 1.15, 2.4]], 26);
+  const star = mesh(new THREE.OctahedronGeometry(0.55), new THREE.MeshBasicMaterial({ color: 0xffdc55, fog: false }), 0, 9.45, 0);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xffd95e, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+  glow.position.set(0, 9.45, 0); glow.scale.set(3.6, 3.6, 1); scene.add(glow);
+  map.decor.firs.forEach((c) => {
+    mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.7, 8), wood, c[0], 0.35, c[1]);
+    fir(c[0], c[1], 0.5, [[0, 1.15, 1.5], [0.85, 0.9, 1.35], [1.7, 0.65, 1.2]], 10);
+  });
+  map.decor.snowmen.forEach((c) => {
+    const g = new THREE.Group(); g.position.set(c[0], 0, c[1]); g.rotation.y = Math.atan2(-c[0], -c[1]); scene.add(g);
+    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+    add(new THREE.SphereGeometry(0.5, 14, 10), snow, 0, 0.45, 0); add(new THREE.SphereGeometry(0.36, 14, 10), snow, 0, 1.1, 0); add(new THREE.SphereGeometry(0.26, 14, 10), snow, 0, 1.6, 0);
+    add(new THREE.ConeGeometry(0.06, 0.3, 8), orange, 0, 1.6, 0.36).rotation.x = Math.PI / 2;
+    for (const e of [-0.09, 0.09]) add(new THREE.SphereGeometry(0.035, 6, 6), dark, e, 1.69, 0.235);
+    add(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 12), dark, 0, 1.81, 0); add(new THREE.CylinderGeometry(0.18, 0.19, 0.3, 12), dark, 0, 1.97, 0);
+    add(new THREE.CylinderGeometry(0.27, 0.29, 0.11, 12), red, 0, 1.38, 0);
+    for (const yy of [0.98, 1.14]) add(new THREE.SphereGeometry(0.035, 6, 6), dark, 0, yy, 0.36);
+  });
+  // garlands: sagging strings of lights from the tree top and along the walls
+  const wire = (a, b, sag, n) => { for (let i = 0; i <= n; i++) { const t = i / n; bulb(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * sag, a[2] + (b[2] - a[2]) * t); } };
+  [[-27.8, -27.8], [27.8, -27.8], [27.8, 27.8], [-27.8, 27.8], [0, -27.8], [27.8, 0], [0, 27.8], [-27.8, 0]].forEach((c) => wire([0, 9, 0], [c[0], 6.3, c[1]], 1.6, 46));
+  for (let k = -28; k < 28; k += 8) for (const s of [-27.9, 27.9]) { wire([k, 5.4, s], [k + 8, 5.4, s], 0.7, 14); wire([s, 5.4, k], [s, 5.4, k + 8], 0.7, 14); }
+  const twinkle = bulbs.map((arr, i) => points(arr, [0xff5a5a, 0xffd44d, 0x5dff8f, 0x64b5ff][i], 0.3));
+  // warm windows on the surrounding houses
+  const winMat = new THREE.MeshBasicMaterial({ color: 0xffd27a }), barMat = fpsMat(0x4a2c22);
+  for (let k = -24; k <= 24; k += 6) for (const s of [-1, 1]) {
+    [[k, s * 27.98, 0], [s * 27.98, k, 1]].forEach((c) => {
+      const turn = c[2] ? -s * Math.PI / 2 : (s > 0 ? Math.PI : 0);
+      [[winMat, 1.5, 1.7, 0], [barMat, 0.1, 1.7, 0.01], [barMat, 1.5, 0.1, 0.012]].forEach((p) => {
+        const m = mesh(new THREE.PlaneGeometry(p[1], p[2]), p[0], c[0] - (c[2] ? s * p[3] : 0), 2.5, c[1] - (c[2] ? 0 : s * p[3]));
+        m.rotation.y = turn;
+      });
+    });
+  }
+  // greeting banners
+  const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 128;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#8f1d2c"; g.fillRect(0, 0, 1024, 128);
+  g.strokeStyle = "#f4c94a"; g.lineWidth = 8; g.strokeRect(8, 8, 1008, 112);
+  g.fillStyle = "#fff3cf"; g.font = "bold 66px Inter, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("HAPPY NEW YEAR 2027", 512, 68);
+  const ban = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) });
+  mesh(new THREE.PlaneGeometry(14, 1.75), ban, 0, 4.2, -27.9);
+  mesh(new THREE.PlaneGeometry(14, 1.75), ban, 0, 4.2, 27.9).rotation.y = Math.PI;
+  mesh(new THREE.PlaneGeometry(14, 1.75), ban, -27.9, 4.2, 0).rotation.y = Math.PI / 2;
+  mesh(new THREE.PlaneGeometry(14, 1.75), ban, 27.9, 4.2, 0).rotation.y = -Math.PI / 2;
+  // night sky stars and moon
+  const sky = [];
+  for (let i = 0; i < 350; i++) { const a = rnd() * Math.PI * 2, e = 0.15 + rnd() * 1.3; sky.push(Math.cos(a) * Math.cos(e) * 220, Math.sin(e) * 220, Math.sin(a) * Math.cos(e) * 220); }
+  points(sky, 0xdfe8ff, 1.8, { fog: false });
+  mesh(new THREE.SphereGeometry(7, 20, 14), new THREE.MeshBasicMaterial({ color: 0xf5f1da, fog: false }), -110, 95, -150);
+  // falling snow
+  const N = 1600, flakes = [], speed = [];
+  for (let i = 0; i < N; i++) { flakes.push(rnd() * 60 - 30, rnd() * 18, rnd() * 60 - 30); speed.push(0.7 + rnd() * 1.1); }
+  const fall = points(flakes, 0xffffff, 0.11, { opacity: 0.9 });
+  // fireworks above the rooftops
+  const works = [0, 1, 2, 3, 4].map(() => {
+    const dir = [];
+    for (let i = 0; i < 110; i++) { const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - u * u), v = 5 + rnd() * 2.5; dir.push(Math.cos(a) * r * v, u * v, Math.sin(a) * r * v); }
+    const p = points(new Array(330).fill(0), 0xffffff, 0.9, { fog: false, blending: THREE.AdditiveBlending });
+    p.visible = false;
+    return { p: p, dir: dir, age: 0, x: 0, y: 0, z: 0 };
+  });
+  let nextWork = 0.5, clock = 0;
+  return function (dt) {
+    clock += dt;
+    twinkle.forEach((p, i) => { p.material.opacity = 0.65 + 0.35 * Math.sin(clock * 3 + i * 1.6); });
+    star.rotation.y += dt * 0.8; glow.material.opacity = 0.75 + 0.2 * Math.sin(clock * 2);
+    const a = fall.geometry.attributes.position, v = a.array;
+    for (let i = 0; i < N; i++) {
+      const k = i * 3;
+      v[k] += Math.sin(clock + i) * 0.25 * dt; v[k + 1] -= speed[i] * dt;
+      if (v[k + 1] < 0) { v[k + 1] += 18; v[k] = Math.random() * 60 - 30; }
+    }
+    a.needsUpdate = true;
+    nextWork -= dt;
+    if (nextWork <= 0) {
+      const w = works.find((q) => !q.p.visible);
+      if (w) {
+        const t = Math.random() * Math.PI * 2, d = 34 + Math.random() * 20;
+        w.x = Math.cos(t) * d; w.z = Math.sin(t) * d; w.y = 20 + Math.random() * 14; w.age = 0; w.p.visible = true;
+        w.p.material.color.setHSL(Math.random(), 0.95, 0.62);
+      }
+      nextWork = 0.6 + Math.random() * 1.6;
+    }
+    works.forEach((w) => {
+      if (!w.p.visible) return;
+      w.age += dt;
+      if (w.age > 2) { w.p.visible = false; return; }
+      const at = w.p.geometry.attributes.position, q = at.array, spread = (1 - Math.exp(-2.2 * w.age)) / 1.3;
+      for (let k = 0; k < q.length; k += 3) { q[k] = w.x + w.dir[k] * spread; q[k + 1] = w.y + w.dir[k + 1] * spread - 1.4 * w.age * w.age; q[k + 2] = w.z + w.dir[k + 2] * spread; }
+      at.needsUpdate = true; w.p.material.opacity = 1 - w.age / 2;
+    });
+  };
+}
+
 // Box geometry whose UVs tile every `sc` metres instead of stretching per face.
 function fpsBoxGeo(w, h, d, sc) {
   const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv;
@@ -6565,7 +6753,9 @@ class FpsEngine {
     const mats = {};
     Object.keys(m.pal).forEach((k) => { mats[k] = new THREE.MeshLambertMaterial({ map: fpsTex(m.pal[k][0], m.pal[k][1]) }); });
     m.boxes.forEach((b) => {
-      const mesh = new THREE.Mesh(fpsBoxGeo(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0, 2), mats[b.m] || mats.a);
+      if (b.hide) return; // solid core of a tree or snowman
+      const w = b.x1 - b.x0, h = b.y1 - b.y0, d = b.z1 - b.z0, gift = m.pal[b.m] && m.pal[b.m][0] === "gift";
+      const mesh = new THREE.Mesh(gift ? new THREE.BoxGeometry(w, h, d) : fpsBoxGeo(w, h, d, 2), mats[b.m] || mats.a);
       mesh.position.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2);
       this.scene.add(mesh);
     });
@@ -6578,6 +6768,7 @@ class FpsEngine {
       const ab = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshBasicMaterial({ color: 0x14121f }));
       ab.rotation.x = -Math.PI / 2; ab.position.y = -45; this.scene.add(ab);
     }
+    this.decor = m.decor ? fpsDecorate(this.scene, m) : null;
     // viewmodel scene (drawn on top with a cleared depth buffer so guns never clip into walls)
     this.vmScene = new THREE.Scene();
     this.vmCam = new THREE.PerspectiveCamera(55, 1, 0.01, 5);
@@ -6977,6 +7168,7 @@ class FpsEngine {
     this.lastT = now; this.tick++;
     this.fpsT += dt; this.fpsN++; if (this.fpsT > 0.5) { this.fpsV = Math.round(this.fpsN / this.fpsT); this.fpsT = 0; this.fpsN = 0; }
     this.update(dt, now);
+    if (this.decor) this.decor(dt);
     this.draw(dt, now);
   }
   update(dt, now) {
@@ -7434,7 +7626,7 @@ function ShooterGame({ onExit }) {
     <div className={wrap}>
       {back("Back to packages", exit)}
       <h1 className="font-display font-extrabold text-[28px] sm:text-[32px] letter-tighter text-slate-900 mb-2">Arena Strike</h1>
-      <p className="text-slate-500 text-[15px] mb-6">A first-person shooter you can play with friends online. Four maps, six weapons, free-for-all or team deathmatch with 2 or 3 teams, and bots to fill the empty slots. Needs a keyboard and mouse.</p>
+      <p className="text-slate-500 text-[15px] mb-6">A first-person shooter you can play with friends online. Five maps including a snowy New Year square, six weapons, free-for-all or team deathmatch with 2 or 3 teams, and bots to fill the empty slots. Needs a keyboard and mouse.</p>
       <label className="block text-sm font-semibold text-slate-700 mb-1.5">Your name</label>
       <input className={classNames(input, "mb-5")} maxLength={16} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Aziz" />
       <div className="grid sm:grid-cols-3 gap-4">
