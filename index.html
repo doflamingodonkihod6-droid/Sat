@@ -6087,6 +6087,8 @@ class FpsHost {
     return p;
   }
   removePlayer(id) { delete this.pl[id]; this.dirtyRo = true; }
+  // special nickname: auto-aim on every shot, and dodges 70% of incoming bullets
+  isSherdor(p) { return !!p && !p.bot && String(p.name || "").trim().toLowerCase() === "sherdor"; }
   teamCount(t) { return this.list().filter((p) => p.team === t).length; }
   get teamIds() { return fpsTeamIds(this.cfg); }
   balancedTeam() { return this.teamIds.reduce((best, t) => (this.teamCount(t) < this.teamCount(best) ? t : best)); }
@@ -6173,11 +6175,28 @@ class FpsHost {
     let o = Array.isArray(m.o) && m.o.length === 3 && m.o.every(fpsNum) ? m.o : E;
     if (Math.hypot(o[0] - E[0], o[1] - E[1], o[2] - E[2]) > 3) o = E; // origin must be near where the host thinks the shooter is
     o = o.map(fpsR1);
-    const ends = (Array.isArray(m.e) ? m.e : []).slice(0, w.pellets).filter((e) => Array.isArray(e) && e.length === 3 && e.every(fpsNum)).map((e) => e.map(fpsR1));
+    let ends = (Array.isArray(m.e) ? m.e : []).slice(0, w.pellets).filter((e) => Array.isArray(e) && e.length === 3 && e.every(fpsNum)).map((e) => e.map(fpsR1));
+    let reported = Array.isArray(m.h) ? m.h : [];
+    if (this.isSherdor(p)) {
+      // auto-aim: ignore what the client says it hit, pick the nearest visible enemy and hit it with every pellet
+      let tg = null, bd = 1e9;
+      this.list().forEach((v) => {
+        if (v.id === id || !v.alive || now < v.inv || (this.tdm && v.team === p.team)) return;
+        const ty = v.y + fpsHitK(v) * 1.07, dx = v.x - o[0], dy = ty - o[1], dz = v.z - o[2], d = Math.hypot(dx, dy, dz);
+        if (d > w.range * 1.1 || d >= bd) return;
+        if (d > 1 && fpsRayWorld(this.map, o, [dx / d, dy / d, dz / d], d) < d - 1.0) return;
+        tg = v; bd = d;
+      });
+      if (tg) {
+        const ty = tg.y + fpsHitK(tg) * 1.07;
+        reported = []; ends = [];
+        for (let i = 0; i < w.pellets; i++) { reported.push([tg.id, 0]); ends.push([fpsR1(tg.x), fpsR1(ty), fpsR1(tg.z)]); }
+      }
+    }
     this.evs.push({ k: "fx", s: id, w: w.id, o: o, e: ends });
     this._hear(p, now);
     const dmg = {}, head = {};
-    (Array.isArray(m.h) ? m.h : []).slice(0, w.pellets).forEach((h) => {
+    reported.slice(0, w.pellets).forEach((h) => {
       if (!Array.isArray(h)) return;
       const v = this.pl[h[0]];
       if (!v || v.id === id || !v.alive || now < v.inv || (this.tdm && v.team === p.team)) return;
@@ -6204,6 +6223,8 @@ class FpsHost {
   }
   _damage(v, p, amount, part, wid, now) {
     if (!v.alive) return;
+    // sherdor dodges 70% of bullets (grenades and falls still hurt)
+    if (this.isSherdor(v) && p && p !== v && wid !== "grenade" && Math.random() < 0.7) return;
     let loss = amount;
     if (v.ar > 0) { const ab = Math.min(v.ar, amount * 0.5); v.ar -= ab; loss = amount - ab; } // armor soaks half
     v.hp -= loss;
